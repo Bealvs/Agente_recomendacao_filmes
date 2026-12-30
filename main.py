@@ -6,6 +6,7 @@ from agno.tools.websearch import WebSearchTools
 import os
 from dotenv import load_dotenv
 from models.movies import MovieRecomendation
+from tools.omdb import search_movie
 
 
 load_dotenv()
@@ -18,7 +19,7 @@ movie_recomedation_agent=Agent(
     instructions=instructions,
     markdown=True,
     add_datetime_to_context=True,
-    tools=[WebSearchTools(backend="duckduckgo")],
+    tools=[WebSearchTools(backend="duckduckgo"), search_movie],
     output_schema=MovieRecomendation,
     debug_mode=True,
     debug_level=1)
