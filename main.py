@@ -1,9 +1,12 @@
+import asyncio
 from prompts import *
 from agno.agent import Agent
 from agno.models.google.gemini import Gemini
 from agno.tools.websearch import WebSearchTools
 import os
 from dotenv import load_dotenv
+from models.movies import MovieRecomendation
+
 
 load_dotenv()
 
@@ -15,9 +18,20 @@ movie_recomedation_agent=Agent(
     instructions=instructions,
     markdown=True,
     add_datetime_to_context=True,
-    tools=[WebSearchTools(backend="duckduckgo")]
+    tools=[WebSearchTools(backend="duckduckgo")],
+    output_schema=MovieRecomendation,
+    debug_mode=True,
+    debug_level=1)
 
-)
+async def recomedations ():
+    result = await movie_recomedation_agent.arun(
+        "Estou procurando um filme similar a Interestelar, gosto de filmes de ficção científica e ação",
+        stream=False
+    )
+    if result and result.content:
+        data: MovieRecomendation = result.content
+        pretty_json_output = data.model_dump_json(indent = 2)
+    return print(pretty_json_output)
 
 if __name__ == "__main__":
-    movie_recomedation_agent.print_response(input="Estou procurando um filme similar a Indepedence Day, gosto de filmes de ficção científica com ação", stream=True)
+    asyncio.run(recomedations())
